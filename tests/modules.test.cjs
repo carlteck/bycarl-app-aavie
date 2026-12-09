@@ -86,7 +86,10 @@ Module._load = function (id, ...args) {
         static createDownloadTask() {
           return { downloadAsync: async () => ({ uri: 'file://test' }) };
         }
-        constructor(uri) { this.uri = uri; this.exists = false; }
+        constructor(uri) {
+          this.uri = uri;
+          this.exists = false;
+        }
         upload = async () => ({ status: 201, body: '{}', headers: {} });
       },
       Paths: { cache: 'file://cache' },
@@ -107,11 +110,27 @@ test('documents juridiques : la version active est validée avant affichage nati
   const legal = lib('legal.ts');
   apiRespond = async () => ({
     documents: [
-      { id: UUID, document_type: 'privacy_policy', version: '2.1', title: 'Confidentialité', content: '# Texte', published_at: '2026-10-01T12:00:00Z' },
-      { id: 'bad', document_type: 'unknown', version: '1', title: 'Invalide', content: 'Non' },
+      {
+        id: UUID,
+        document_type: 'privacy_policy',
+        version: '2.1',
+        title: 'Confidentialité',
+        content: '# Texte',
+        published_at: '2026-10-01T12:00:00Z',
+      },
+      {
+        id: 'bad',
+        document_type: 'unknown',
+        version: '1',
+        title: 'Invalide',
+        content: 'Non',
+      },
     ],
   });
-  const document = await legal.fetchLegalDocument('privacy_policy', new AbortController().signal);
+  const document = await legal.fetchLegalDocument(
+    'privacy_policy',
+    new AbortController().signal,
+  );
   assert.deepEqual(document, {
     id: UUID,
     type: 'privacy_policy',
@@ -183,6 +202,175 @@ test('budget : format français, signe et totaux', () => {
   assert.equal(toBudgetEntry({ ...entries[0], amountCents: 1.5 }), null);
   assert.equal(toBudgetEntry({ ...entries[0], kind: 'refund' }), null);
   assert.equal(toBudgetEntry({ ...entries[0], dateISO: '01/09/2026' }), null);
+});
+
+const budgetSample = [
+  {
+    id: '1',
+    label: 'Consultations',
+    amountCents: 200000,
+    kind: 'income',
+    category: 'Honoraires',
+    dateISO: '2026-09-03',
+  },
+  {
+    id: '2',
+    label: '=HYPERLINK("x")',
+    amountCents: 80000,
+    kind: 'expense',
+    category: 'Loyer',
+    dateISO: '2026-09-05',
+  },
+  {
+    id: '3',
+    label: 'Courses; marché',
+    amountCents: 12345,
+    kind: 'expense',
+    category: 'Alimentation',
+    dateISO: '2026-08-20',
+  },
+  {
+    id: '4',
+    label: 'Ancien',
+    amountCents: 5000,
+    kind: 'expense',
+    category: 'Loyer',
+    dateISO: '2025-09-30',
+  },
+];
+
+test('budget : année, évolution sur 12 mois et catégories', () => {
+  const { monthKey, inMonth, trendEndMonth, monthlyTotals, categoryTotals } =
+    lib('budget.ts');
+  assert.equal(monthKey('year', '2026-09-20'), '2026');
+  assert.equal(inMonth(budgetSample[2], '2026'), true);
+  assert.equal(inMonth(budgetSample[3], '2026'), false);
+  assert.equal(trendEndMonth('month', '2026-09-20', budgetSample), '2026-09');
+  assert.equal(
+    trendEndMonth('previous', '2026-01-05', budgetSample),
+    '2025-12',
+  );
+  assert.equal(trendEndMonth('all', '2026-12-01', budgetSample), '2026-09');
+  assert.equal(trendEndMonth('all', '2026-12-01', []), '2026-12');
+
+  const months = monthlyTotals(budgetSample, '2026-09');
+  assert.equal(months.length, 12);
+  assert.equal(months[0].key, '2025-10');
+  assert.equal(months[11].key, '2026-09');
+  assert.deepEqual(months[11], {
+    key: '2026-09',
+    incomeCents: 200000,
+    expenseCents: 80000,
+  });
+  assert.equal(months[10].expenseCents, 12345);
+  // septembre 2025 est hors fenêtre : rien ne doit l'avoir compté
+  assert.equal(
+    months.reduce((s, m) => s + m.expenseCents, 0),
+    92345,
+  );
+  assert.equal(monthlyTotals([], '2026-02')[0].key, '2025-03');
+
+  assert.deepEqual(categoryTotals(budgetSample, 'expense'), {
+    rows: [
+      { label: 'Loyer', cents: 85000 },
+      { label: 'Alimentation', cents: 12345 },
+    ],
+    totalCents: 97345,
+  });
+  assert.deepEqual(categoryTotals(budgetSample, 'expense', 1).rows, [
+    { label: 'Loyer', cents: 85000 },
+    { label: 'Autres', cents: 12345 },
+  ]);
+  assert.equal(categoryTotals(budgetSample, 'income').totalCents, 200000);
+});
+
+function budgetExportInput() {
+  const { monthlyTotals } = lib('budget.ts');
+  return {
+    entries: budgetSample.slice(0, 3),
+    months: monthlyTotals(budgetSample, '2026-09'),
+    periodLabel: 'Cette année',
+    monthLabel: (key) => key,
+    translate: (text) => text,
+  };
+}
+
+test('budget : export CSV lisible par Excel, sans formule', () => {
+  const { buildBudgetCsv, budgetFileName } = lib('budget-export.ts');
+  const csv = buildBudgetCsv(budgetExportInput());
+  assert.equal(csv.charCodeAt(0), 0xfeff);
+  const lines = csv.slice(1).trimEnd().split('\r\n');
+  assert.equal(lines.length, 4);
+  assert.equal(lines[0], '"Date";"Libellé";"Catégorie";"Type";"Montant"');
+  assert.equal(
+    lines[1],
+    '03/09/2026;"Consultations";"Honoraires";"Revenu";2000,00',
+  );
+  assert.equal(
+    lines[2],
+    '05/09/2026;"\'=HYPERLINK(""x"")";"Loyer";"Dépense";-800,00',
+  );
+  assert.equal(
+    lines[3],
+    '20/08/2026;"Courses; marché";"Alimentation";"Dépense";-123,45',
+  );
+  assert.equal(
+    budgetFileName('2026-09', 'csv'),
+    budgetFileName('2026-09', 'csv'),
+  );
+  assert.match(budgetFileName('2026-09', 'xlsx'), /2026-09.*\.xlsx$/);
+  assert.match(budgetFileName(null, 'csv'), /\.csv$/);
+});
+
+test('budget : classeur Excel = archive ZIP valide, trois feuilles, texte jamais en formule', () => {
+  const { buildBudgetXlsx } = lib('budget-export.ts');
+  const bytes = Buffer.from(buildBudgetXlsx(budgetExportInput()));
+  assert.equal(bytes.readUInt32LE(0), 0x04034b50);
+  const zlib = require('node:zlib');
+  // Fin du répertoire central : nombre d'entrées et position
+  const eocd = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  assert.ok(eocd > 0);
+  const count = bytes.readUInt16LE(eocd + 10);
+  let offset = bytes.readUInt32LE(eocd + 16);
+  const files = {};
+  for (let i = 0; i < count; i++) {
+    assert.equal(bytes.readUInt32LE(offset), 0x02014b50);
+    const crc = bytes.readUInt32LE(offset + 16);
+    const size = bytes.readUInt32LE(offset + 24);
+    const nameLength = bytes.readUInt16LE(offset + 28);
+    const extra = bytes.readUInt16LE(offset + 30);
+    const comment = bytes.readUInt16LE(offset + 32);
+    const local = bytes.readUInt32LE(offset + 42);
+    const name = bytes
+      .subarray(offset + 46, offset + 46 + nameLength)
+      .toString('utf8');
+    const start =
+      local +
+      30 +
+      bytes.readUInt16LE(local + 26) +
+      bytes.readUInt16LE(local + 28);
+    const data = bytes.subarray(start, start + size);
+    assert.equal(zlib.crc32(data), crc, `CRC de ${name}`);
+    files[name] = data.toString('utf8');
+    offset += 46 + nameLength + extra + comment;
+  }
+  for (const name of [
+    '[Content_Types].xml',
+    'xl/workbook.xml',
+    'xl/styles.xml',
+    'xl/worksheets/sheet1.xml',
+    'xl/worksheets/sheet2.xml',
+    'xl/worksheets/sheet3.xml',
+  ])
+    assert.ok(files[name], `${name} présent`);
+  const all = Object.values(files).join('');
+  assert.doesNotMatch(all, /<f>/);
+  assert.match(
+    files['xl/worksheets/sheet2.xml'],
+    /=HYPERLINK\(&quot;x&quot;\)/,
+  );
+  assert.match(files['xl/worksheets/sheet2.xml'], /<v>-800<\/v>/);
+  assert.match(files['xl/workbook.xml'], /Résumé/);
 });
 
 test('budget : conversion vers mobile_budget_entries et retour', () => {
@@ -357,7 +545,8 @@ test('mappeurs : une ligne invalide est écartée, jamais affichée à moitié',
     null,
   );
   assert.equal(
-    mapMessage({ id: 7, author_role: 'admin', body: 'x', created_at: at }).author,
+    mapMessage({ id: 7, author_role: 'admin', body: 'x', created_at: at })
+      .author,
     'staff',
   );
 
@@ -435,7 +624,10 @@ test('mappeurs : une ligne invalide est écartée, jamais affichée à moitié',
     created_at: at,
   };
   assert.equal(mapVaultDocument(doc).category, 'identite');
-  assert.equal(mapVaultDocument({ ...doc, accessible: false }).transferStatus, 'failed');
+  assert.equal(
+    mapVaultDocument({ ...doc, accessible: false }).transferStatus,
+    'failed',
+  );
   assert.equal(mapVaultDocument({ ...doc, file_size: -1 }), null);
 
   assert.equal(mapCredits({ balance: 12, monthly_credits: 200 }).balance, 12);
@@ -499,9 +691,24 @@ test('veille : lit, filtre et pagine la réponse du site', async () => {
   const { fetchNewsPage } = lib('regulatory-news.ts');
   apiRespond = async (route) => {
     assert.equal(route, '/news.php');
-    return { news: [{ id: UUID, title: 'CAF Guyane', description: 'Aide', tag: 'Guyane', published_date: '2026-11-01' }] };
+    return {
+      news: [
+        {
+          id: UUID,
+          title: 'CAF Guyane',
+          description: 'Aide',
+          tag: 'Guyane',
+          published_date: '2026-11-01',
+        },
+      ],
+    };
   };
-  const result = await fetchNewsPage(0, 'Guyane', 'caf', new AbortController().signal);
+  const result = await fetchNewsPage(
+    0,
+    'Guyane',
+    'caf',
+    new AbortController().signal,
+  );
   assert.equal(result.items.length, 1);
   assert.equal(result.hasMore, false);
 });
@@ -515,11 +722,15 @@ test('pagination : la ligne témoin dit qu’il en reste, sans être affichée',
     category: 'autre',
     updated_at: '2026-09-20T10:00:00Z',
   });
-  apiRespond = async () => ({ tickets: Array.from({ length: 21 }, (_, i) => row(i)) });
+  apiRespond = async () => ({
+    tickets: Array.from({ length: 21 }, (_, i) => row(i)),
+  });
   const page = await fetchTickets(0, 'all', new AbortController().signal);
   assert.equal(page.items.length, 20);
   assert.equal(page.hasMore, true);
-  apiRespond = async () => ({ tickets: Array.from({ length: 20 }, (_, i) => row(i)) });
+  apiRespond = async () => ({
+    tickets: Array.from({ length: 20 }, (_, i) => row(i)),
+  });
   assert.equal(
     (await fetchTickets(0, 'all', new AbortController().signal)).hasMore,
     false,
@@ -541,7 +752,10 @@ test('support : création et réponse passent par les routes du site', async () 
   );
   assert.equal(id, UUID);
   assert.equal(requests[0][0], '/support-tickets.php');
-  assert.deepEqual(JSON.parse(requests[0][1].body), { subject: 'Besoin', message: 'Bonjour' });
+  assert.deepEqual(JSON.parse(requests[0][1].body), {
+    subject: 'Besoin',
+    message: 'Bonjour',
+  });
 });
 
 test('coffre-fort : le stockage du site permet les transferts', async () => {
@@ -710,5 +924,8 @@ test('assistant : quota, troncature et confirmation utilisent le contrat du site
   };
   await assistant.resolveAssistantAction('9', 'confirm');
   assert.equal(requests[0][0], '/ai/tool-confirm.php');
-  assert.deepEqual(JSON.parse(requests[0][1].body), { message_id: 9, action: 'confirm' });
+  assert.deepEqual(JSON.parse(requests[0][1].body), {
+    message_id: 9,
+    action: 'confirm',
+  });
 });

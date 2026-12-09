@@ -9,15 +9,18 @@ import {
   View,
 } from 'react-native';
 
+import { BudgetCharts } from '@/components/budget-charts';
 import { BudgetEntryForm } from '@/components/budget-entry-form';
 import { BudgetEntryRow } from '@/components/budget-entry-row';
 import { BudgetSummaryCard } from '@/components/budget-summary';
 import { FilterChips } from '@/components/filter-chips';
+import { OutlineButton } from '@/components/outline-button';
 import { PrimaryButton } from '@/components/primary-button';
 import { EmptyState, LoadingState } from '@/components/screen-state';
 import { StackScreen, useListInsets } from '@/components/stack-screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useLocale } from '@/context/locale-context';
 import { useSync } from '@/context/sync-context';
 import { useBudget } from '@/hooks/use-budget';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
@@ -25,11 +28,19 @@ import {
   inMonth,
   KIND_OPTIONS,
   monthKey,
+  monthlyTotals,
   PERIOD_OPTIONS,
   summarize,
+  trendEndMonth,
   type BudgetKind,
   type BudgetPeriod,
 } from '@/lib/budget';
+import {
+  budgetFileName,
+  buildBudgetCsv,
+  buildBudgetXlsx,
+} from '@/lib/budget-export';
+import { shareGeneratedFile } from '@/lib/share-file';
 import { todayISO } from '@/lib/reminder-date';
 
 const SYNC_TEXT = {
@@ -43,16 +54,31 @@ const SYNC_TEXT = {
 export default function BudgetScreen() {
   const { entries, isLoaded, save, remove } = useBudget();
   const { status, retry } = useSync();
+  const { intlLocale, translateText } = useLocale();
+  const [exporting, setExporting] = useState<'csv' | 'xlsx' | null>(null);
   const insets = useListInsets();
   const [period, setPeriod] = useState<BudgetPeriod>('month');
   const [kind, setKind] = useState<BudgetKind | 'all'>('all');
   const [form, setForm] = useState<'hidden' | 'new' | string>('hidden');
 
   const today = todayISO();
-  const inPeriod = useMemo(() => {
-    const key = monthKey(period, today);
-    return entries.filter((entry) => inMonth(entry, key));
-  }, [entries, period, today]);
+  const periodKey = monthKey(period, today);
+  const inPeriod = useMemo(
+    () => entries.filter((entry) => inMonth(entry, periodKey)),
+    [entries, periodKey],
+  );
+  const months = useMemo(
+    () => monthlyTotals(entries, trendEndMonth(period, today, entries)),
+    [entries, period, today],
+  );
+  const monthLabel = (key: string, style: 'long' | 'short') => {
+    const [year, month] = key.split('-').map(Number);
+    const label = new Intl.DateTimeFormat(intlLocale, {
+      month: style,
+      ...(style === 'long' ? { year: 'numeric' } : {}),
+    }).format(new Date(year, month - 1, 1));
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  };
   const summary = useMemo(() => summarize(inPeriod), [inPeriod]);
   const visible = useMemo(
     () =>
@@ -124,6 +150,41 @@ export default function BudgetScreen() {
   const periodLabel =
     PERIOD_OPTIONS.find((option) => option.value === period)?.label ?? '';
 
+  const runExport = async (format: 'csv' | 'xlsx') => {
+    if (exporting) return;
+    setExporting(format);
+    try {
+      const input = {
+        entries: inPeriod,
+        months,
+        periodLabel: translateText(periodLabel),
+        monthLabel: (key: string) => monthLabel(key, 'long'),
+        translate: translateText,
+      };
+      if (format === 'csv')
+        await shareGeneratedFile(
+          budgetFileName(periodKey, 'csv'),
+          'text/csv',
+          buildBudgetCsv(input),
+        );
+      else
+        await shareGeneratedFile(
+          budgetFileName(periodKey, 'xlsx'),
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          buildBudgetXlsx(input),
+        );
+    } catch {
+      Alert.alert(
+        translateText('Export impossible'),
+        translateText(
+          'Le fichier n’a pas pu être préparé sur cet appareil. Réessayez.',
+        ),
+      );
+    } finally {
+      setExporting(null);
+    }
+  };
+
   return (
     <StackScreen title="Gestion de budget">
       <FlatList
@@ -151,6 +212,39 @@ export default function BudgetScreen() {
               onChange={setPeriod}
               label="Filtrer par période"
             />
+            {isLoaded && entries.length > 0 ? (
+              <>
+                <BudgetCharts
+                  months={months}
+                  periodEntries={inPeriod}
+                  periodLabel={periodLabel}
+                  monthLabel={monthLabel}
+                />
+                {inPeriod.length > 0 ? (
+                  <View style={styles.exports}>
+                    <ThemedText type="label">
+                      Exporter les opérations de la période
+                    </ThemedText>
+                    <View style={styles.exportButtons}>
+                      <OutlineButton
+                        icon="grid-outline"
+                        onPress={() => void runExport('xlsx')}
+                      >
+                        {exporting === 'xlsx'
+                          ? 'Préparation…'
+                          : 'Classeur Excel'}
+                      </OutlineButton>
+                      <OutlineButton
+                        icon="document-text-outline"
+                        onPress={() => void runExport('csv')}
+                      >
+                        {exporting === 'csv' ? 'Préparation…' : 'Fichier CSV'}
+                      </OutlineButton>
+                    </View>
+                  </View>
+                ) : null}
+              </>
+            ) : null}
             <FilterChips
               options={KIND_OPTIONS}
               value={kind}
@@ -193,4 +287,8 @@ export default function BudgetScreen() {
   );
 }
 
-const styles = StyleSheet.create({ header: { gap: Spacing.three } });
+const styles = StyleSheet.create({
+  header: { gap: Spacing.three },
+  exports: { gap: Spacing.two },
+  exportButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+});

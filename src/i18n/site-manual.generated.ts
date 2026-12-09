@@ -84,7 +84,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000007",
           "title": "Trouver une information fiable",
           "summary": "Trois espaces complémentaires vous permettent de suivre les changements, comprendre une démarche et trouver le bon interlocuteur.",
-          "body": "1. Consultez la veille pour connaître les évolutions administratives récentes.\n\n2. Ouvrez le centre de ressources pour parcourir les guides et fiches pratiques.\n\n3. Utilisez l’annuaire pour retrouver les coordonnées de l’organisme compétent.\n\n4. Pour une situation personnelle, demandez ensuite à l’assistant de vous aider à préparer votre démarche."
+          "body": "1. Consultez la veille pour connaître les évolutions administratives récentes.\n\n2. Ouvrez le centre de ressources pour parcourir les guides, les fiches pratiques et les tutoriels vidéo (filtre « Tutoriels vidéo », lecture sur YouTube).\n\n3. Utilisez l’annuaire pour retrouver les coordonnées de l’organisme compétent.\n\n4. Pour une situation personnelle, demandez ensuite à l’assistant de vous aider à préparer votre démarche."
         }
       ]
     },
@@ -97,7 +97,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000009",
           "title": "Résoudre les problèmes les plus fréquents",
           "summary": "Avant de recommencer une action, quelques vérifications simples permettent de résoudre la majorité des blocages.",
-          "body": "1. Crédits insuffisants : consultez votre solde et votre forfait avant de renvoyer la demande.\n\n2. E-mail absent : vérifiez les courriers indésirables et l’adresse enregistrée dans votre compte.\n\n3. Mot de passe oublié : utilisez le lien de réinitialisation depuis la page de connexion ; le lien reçu expire après une heure.\n\n4. Coffre-fort inaccessible : reconnectez Google Drive ou OneDrive depuis le coffre, sans transmettre vos identifiants à AAVIE.\n\n5. Affichage périmé : revenez sur l’onglet ou actualisez la page ; les droits réels restent toujours contrôlés par le serveur.\n\n> L’assistant facilite vos démarches mais ne remplace pas une décision officielle ni un conseil juridique personnalisé."
+          "body": "1. Crédits insuffisants ou essai terminé : consultez votre solde et votre forfait avant de renvoyer la demande.\n\n2. E-mail absent : vérifiez les courriers indésirables et l’adresse enregistrée dans votre compte.\n\n3. Mot de passe oublié : utilisez le lien de réinitialisation depuis la page de connexion ; le lien reçu expire après une heure.\n\n4. Coffre-fort inaccessible : reconnectez Google Drive ou OneDrive depuis le coffre, sans transmettre vos identifiants à AAVIE.\n\n5. Affichage périmé : revenez sur l’onglet ou actualisez la page ; les droits réels restent toujours contrôlés par le serveur.\n\n> L’assistant facilite vos démarches mais ne remplace pas une décision officielle ni un conseil juridique personnalisé."
         }
       ]
     }
@@ -182,7 +182,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000007",
           "title": "Find reliable information",
           "summary": "Three complementary spaces let you follow changes, understand a procedure and find the right contact.",
-          "body": "1. Check the watch to learn about recent administrative changes.\n\n2. Open the resource centre to browse the guides and practical sheets.\n\n3. Use the directory to find the contact details of the competent organisation.\n\n4. For a personal situation, then ask the assistant to help you prepare your procedure."
+          "body": "1. Check the watch to learn about recent administrative changes.\n\n2. Open the resource centre to browse guides, practical sheets and video tutorials (“Video tutorials” filter, played on YouTube).\n\n3. Use the directory to find the contact details of the competent organisation.\n\n4. For a personal situation, then ask the assistant to help you prepare your procedure."
         }
       ]
     },
@@ -195,7 +195,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000009",
           "title": "Solve the most common problems",
           "summary": "Before repeating an action, a few simple checks solve most blockages.",
-          "body": "1. Not enough credits: check your balance and your plan before sending the request again.\n\n2. E-mail missing: check your spam folder and the address saved in your account.\n\n3. Forgotten password: use the reset link from the sign-in page; the link you receive expires after one hour.\n\n4. Vault not accessible: reconnect Google Drive or OneDrive from the vault, without giving your credentials to AAVIE.\n\n5. Outdated display: return to the tab or refresh the page; your actual rights are always checked by the server.\n\n> The assistant makes your procedures easier but does not replace an official decision or personalised legal advice."
+          "body": "1. Not enough credits or trial ended: check your balance and your plan before sending the request again.\n\n2. E-mail missing: check your spam folder and the address saved in your account.\n\n3. Forgotten password: use the reset link from the sign-in page; the link you receive expires after one hour.\n\n4. Vault not accessible: reconnect Google Drive or OneDrive from the vault, without giving your credentials to AAVIE.\n\n5. Outdated display: return to the tab or refresh the page; your actual rights are always checked by the server.\n\n> The assistant makes your procedures easier but does not replace an official decision or personalised legal advice."
         }
       ]
     }
@@ -280,7 +280,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000007",
           "title": "Encontrar información fiable",
           "summary": "Tres espacios complementarios le permiten seguir los cambios, comprender un trámite y encontrar al interlocutor adecuado.",
-          "body": "1. Consulte la vigilancia para conocer las novedades administrativas recientes.\n\n2. Abra el centro de recursos para explorar las guías y fichas prácticas.\n\n3. Utilice el directorio para encontrar los datos de contacto del organismo competente.\n\n4. Para una situación personal, pida después al asistente que le ayude a preparar su trámite."
+          "body": "1. Consulte la vigilancia para conocer las novedades administrativas recientes.\n\n2. Abra el centro de recursos para consultar las guías, las fichas prácticas y los tutoriales en vídeo (filtro «Tutoriales en vídeo», reproducción en YouTube).\n\n3. Utilice el directorio para encontrar los datos de contacto del organismo competente.\n\n4. Para una situación personal, pida después al asistente que le ayude a preparar su trámite."
         }
       ]
     },
@@ -293,7 +293,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000009",
           "title": "Resolver los problemas más frecuentes",
           "summary": "Antes de repetir una acción, unas comprobaciones sencillas resuelven la mayoría de los bloqueos.",
-          "body": "1. Créditos insuficientes: consulte su saldo y su plan antes de volver a enviar la solicitud.\n\n2. Correo ausente: revise la carpeta de spam y la dirección registrada en su cuenta.\n\n3. Contraseña olvidada: utilice el enlace de restablecimiento desde la página de inicio de sesión; el enlace recibido caduca a la hora.\n\n4. Caja fuerte inaccesible: vuelva a conectar Google Drive u OneDrive desde la caja fuerte, sin dar sus credenciales a AAVIE.\n\n5. Pantalla desactualizada: vuelva a la pestaña o actualice la página; los derechos reales siempre los controla el servidor.\n\n> El asistente facilita sus trámites, pero no sustituye una decisión oficial ni un asesoramiento jurídico personalizado."
+          "body": "1. Créditos insuficientes o prueba terminada: consulte su saldo y su plan antes de volver a enviar la solicitud.\n\n2. Correo ausente: revise la carpeta de spam y la dirección registrada en su cuenta.\n\n3. Contraseña olvidada: utilice el enlace de restablecimiento desde la página de inicio de sesión; el enlace recibido caduca a la hora.\n\n4. Caja fuerte inaccesible: vuelva a conectar Google Drive u OneDrive desde la caja fuerte, sin dar sus credenciales a AAVIE.\n\n5. Pantalla desactualizada: vuelva a la pestaña o actualice la página; los derechos reales siempre los controla el servidor.\n\n> El asistente facilita sus trámites, pero no sustituye una decisión oficial ni un asesoramiento jurídico personalizado."
         }
       ]
     }
@@ -378,7 +378,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000007",
           "title": "Encontrar informação fiável",
           "summary": "Três espaços complementares permitem-lhe acompanhar as alterações, compreender um procedimento e encontrar o interlocutor certo.",
-          "body": "1. Consulte a vigilância para conhecer as alterações administrativas recentes.\n\n2. Abra o centro de recursos para consultar os guias e fichas práticas.\n\n3. Utilize o diretório para encontrar os contactos do organismo competente.\n\n4. Para uma situação pessoal, peça depois ao assistente que o ajude a preparar o seu procedimento."
+          "body": "1. Consulte a vigilância para conhecer as alterações administrativas recentes.\n\n2. Abra o centro de recursos para consultar os guias, as fichas práticas e os tutoriais em vídeo (filtro «Tutoriais em vídeo», reprodução no YouTube).\n\n3. Utilize o diretório para encontrar os contactos do organismo competente.\n\n4. Para uma situação pessoal, peça depois ao assistente que o ajude a preparar o seu procedimento."
         }
       ]
     },
@@ -391,7 +391,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000009",
           "title": "Resolver os problemas mais frequentes",
           "summary": "Antes de repetir uma ação, algumas verificações simples resolvem a maioria dos bloqueios.",
-          "body": "1. Créditos insuficientes: consulte o seu saldo e o seu plano antes de reenviar o pedido.\n\n2. E-mail em falta: verifique a pasta de spam e o endereço registado na sua conta.\n\n3. Palavra-passe esquecida: utilize a ligação de reposição na página de início de sessão; a ligação recebida expira ao fim de uma hora.\n\n4. Cofre inacessível: volte a ligar o Google Drive ou o OneDrive a partir do cofre, sem fornecer as suas credenciais à AAVIE.\n\n5. Ecrã desatualizado: volte ao separador ou atualize a página; os direitos reais são sempre controlados pelo servidor.\n\n> O assistente facilita os seus procedimentos, mas não substitui uma decisão oficial nem aconselhamento jurídico personalizado."
+          "body": "1. Créditos insuficientes ou teste terminado: consulte o seu saldo e o seu plano antes de reenviar o pedido.\n\n2. E-mail em falta: verifique a pasta de spam e o endereço registado na sua conta.\n\n3. Palavra-passe esquecida: utilize a ligação de reposição na página de início de sessão; a ligação recebida expira ao fim de uma hora.\n\n4. Cofre inacessível: volte a ligar o Google Drive ou o OneDrive a partir do cofre, sem fornecer as suas credenciais à AAVIE.\n\n5. Ecrã desatualizado: volte ao separador ou atualize a página; os direitos reais são sempre controlados pelo servidor.\n\n> O assistente facilita os seus procedimentos, mas não substitui uma decisão oficial nem aconselhamento jurídico personalizado."
         }
       ]
     }
@@ -476,7 +476,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000007",
           "title": "Jwenn yon enfòmasyon serye",
           "summary": "Twa espas konplemantè pèmèt ou swiv chanjman yo, konprann yon demach epi jwenn bon entèlokitè a.",
-          "body": "1. Gade veyi a pou konnen chanjman administratif resan yo.\n\n2. Louvri sant resous la pou pasyonnen gid ak fich pratik yo.\n\n3. Itilize anyè a pou jwenn kowòdone òganis ki konpetan an.\n\n4. Pou yon sitiyasyon pèsonèl, apre sa mande asistan an ede w prepare demach ou."
+          "body": "1. Gade veyi a pou konnen chanjman administratif resan yo.\n\n2. Louvri sant resous la pou w gade gid yo, fich pratik yo ak videyo titoryèl yo (filt « Videyo titoryèl », pou gade sou YouTube).\n\n3. Itilize anyè a pou jwenn kowòdone òganis ki konpetan an.\n\n4. Pou yon sitiyasyon pèsonèl, apre sa mande asistan an ede w prepare demach ou."
         }
       ]
     },
@@ -489,7 +489,7 @@ export const siteManual: Record<LocaleCode, GeneratedManualSection[]> = {
           "id": "20000000-0000-4000-8000-000000000009",
           "title": "Rezoud pwoblèm ki pi komen yo",
           "summary": "Anvan w rekòmanse yon aksyon, kèk verifikasyon senp rezoud pi fò blokaj yo.",
-          "body": "1. Kredi pa ase : gade balans ou ak fòfè ou anvan w revoye demann nan.\n\n2. Imèl pa rive : gade nan kourye endezirab yo ak adrès ki anrejistre nan kont ou.\n\n3. Modpas bliye : itilize lyen reyinisyalizasyon an sou paj koneksyon an ; lyen ou resevwa a ekspire apre inèdtan.\n\n4. Kòf fò pa aksesib : rekonekte Google Drive oswa OneDrive depi kòf fò a, san ba AAVIE idantifyan ou yo.\n\n5. Ekran ki pa ajou : retounen sou onglè a oswa aktyalize paj la ; se sèvè a ki toujou kontwole dwa reyèl yo.\n\n> Asistan an fasilite demach ou yo men li pa ranplase yon desizyon ofisyèl ni yon konsèy jiridik pèsonalize."
+          "body": "1. Kredi pa ase oswa esè a fini : gade balans ou ak fòfè ou anvan ou voye demann lan ankò.\n\n2. Imèl pa rive : gade nan kourye endezirab yo ak adrès ki anrejistre nan kont ou.\n\n3. Modpas bliye : itilize lyen reyinisyalizasyon an sou paj koneksyon an ; lyen ou resevwa a ekspire apre inèdtan.\n\n4. Kòf fò pa aksesib : rekonekte Google Drive oswa OneDrive depi kòf fò a, san ba AAVIE idantifyan ou yo.\n\n5. Ekran ki pa ajou : retounen sou onglè a oswa aktyalize paj la ; se sèvè a ki toujou kontwole dwa reyèl yo.\n\n> Asistan an fasilite demach ou yo men li pa ranplase yon desizyon ofisyèl ni yon konsèy jiridik pèsonalize."
         }
       ]
     }
