@@ -373,6 +373,89 @@ test('budget : classeur Excel = archive ZIP valide, trois feuilles, texte jamais
   assert.match(files['xl/workbook.xml'], /Résumé/);
 });
 
+function readPdf(bytes) {
+  const text = Buffer.from(bytes).toString('latin1');
+  assert.ok(text.startsWith('%PDF-1.4\n'));
+  assert.ok(text.trimEnd().endsWith('%%EOF'));
+  const startxref = Number(/startxref\n(\d+)\n%%EOF/.exec(text)[1]);
+  assert.equal(text.slice(startxref, startxref + 4), 'xref');
+  const [, first, count] = /^xref\n(\d+) (\d+)\n/.exec(text.slice(startxref));
+  assert.equal(Number(first), 0);
+  const entries = text
+    .slice(startxref)
+    .split('\n')
+    .slice(2, 2 + Number(count));
+  entries.slice(1).forEach((line, i) => {
+    assert.match(line, /^\d{10} 00000 n $/);
+    const offset = Number(line.slice(0, 10));
+    assert.equal(
+      text.slice(offset, offset + String(i + 1).length + 6),
+      `${i + 1} 0 obj`,
+    );
+  });
+  for (const [, length, body] of text.matchAll(
+    /<< \/Length (\d+) >>\nstream\n([\s\S]*?)\nendstream/g,
+  ))
+    assert.equal(body.length, Number(length));
+  assert.ok(
+    [...text].every((c) => c.charCodeAt(0) < 128),
+    'fichier en ASCII pur',
+  );
+  return {
+    text,
+    pages: Number(/\/Type \/Pages .*\/Count (\d+)/.exec(text)[1]),
+  };
+}
+
+test('budget : bilan PDF valide, texte encodé pour la police standard', () => {
+  const { buildBudgetPdf } = lib('budget-pdf.ts');
+  const input = budgetExportInput();
+  input.entries = [
+    ...input.entries,
+    {
+      id: '9',
+      label: 'Loyer (janvier) \\ 2026 — « payé »',
+      amountCents: 50000,
+      kind: 'expense',
+      category: 'Logement',
+      dateISO: '2026-09-01',
+    },
+  ];
+  const { text, pages } = readPdf(buildBudgetPdf(input));
+  assert.equal(pages, 2);
+  assert.match(text, /\/BaseFont \/Helvetica \/Encoding \/WinAnsiEncoding/);
+  assert.match(text, /\(Bilan du budget\) Tj/);
+  assert.match(text, /\(Consultations\) Tj/);
+  // Parenthèses et barre oblique inverse échappées, tiret cadratin et guillemets en WinAnsi
+  assert.match(
+    text,
+    /\(Loyer \\\(janvier\\\) \\\\ 2026 \\227 \\253 pay\\351 \\273\) Tj/,
+  );
+  // Montant : signe moins ASCII, espace insécable, euro en \200
+  assert.match(text, /\(-800,00\\240\\200\) Tj/);
+  assert.match(text, /\(1 \/ 2\) Tj/);
+  assert.match(text, /\(2 \/ 2\) Tj/);
+  assert.doesNotMatch(text, /\(\?/);
+});
+
+test('budget : bilan PDF sur plusieurs pages, en-tête du tableau répété', () => {
+  const { buildBudgetPdf } = lib('budget-pdf.ts');
+  const input = budgetExportInput();
+  input.entries = Array.from({ length: 120 }, (_, i) => ({
+    id: String(i),
+    label: `Opération ${i} avec un libellé beaucoup trop long pour tenir dans sa colonne du tableau`,
+    amountCents: 1000 + i,
+    kind: i % 3 === 0 ? 'income' : 'expense',
+    category: `Catégorie ${i % 7}`,
+    dateISO: '2026-09-15',
+  }));
+  const { text, pages } = readPdf(buildBudgetPdf(input));
+  assert.ok(pages >= 3, `${pages} pages`);
+  assert.ok(text.match(/\(Libell\\351\) Tj/g).length >= 2);
+  assert.match(text, /\\205\) Tj/); // libellé raccourci par « … »
+  assert.match(text, new RegExp(`\\(${pages} / ${pages}\\) Tj`));
+});
+
 test('budget : conversion vers mobile_budget_entries et retour', () => {
   const { toRemote, fromRemote, tables } = lib('sync-mapping.ts');
   assert.equal(tables.budget, 'mobile_budget_entries');

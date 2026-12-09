@@ -7,7 +7,7 @@ import {
 } from './budget';
 
 /**
- * Exports du budget (CSV et classeur Excel), produits sur l'appareil à partir des opérations déjà
+ * Exports du budget (CSV et classeur Excel ; le bilan PDF est dans `budget-pdf.ts`), produits sur l'appareil à partir des opérations déjà
  * synchronisées : rien ne part vers un serveur. Mêmes colonnes et mêmes règles que les exports du
  * site (`site_aavie/src/lib/budget-export.ts`), pour qu'un fichier se lise de la même façon d'où
  * qu'il vienne.
@@ -25,6 +25,8 @@ export type BudgetExportInput = {
   months: readonly MonthTotal[];
   periodLabel: string;
   monthLabel: (key: string) => string;
+  /** Nom court du mois (« déc. »), sous les colonnes du bilan PDF. */
+  monthShortLabel?: (key: string) => string;
   translate: Translate;
 };
 
@@ -366,7 +368,7 @@ export function zipStored(files: [string, Uint8Array][]): Uint8Array {
 
 export function budgetFileName(
   periodKey: string | null,
-  extension: 'csv' | 'xlsx',
+  extension: 'csv' | 'xlsx' | 'pdf',
 ): string {
   return `budget-${periodKey ?? 'tout'}.${extension}`;
 }

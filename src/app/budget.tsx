@@ -40,6 +40,7 @@ import {
   buildBudgetCsv,
   buildBudgetXlsx,
 } from '@/lib/budget-export';
+import { buildBudgetPdf } from '@/lib/budget-pdf';
 import { shareGeneratedFile } from '@/lib/share-file';
 import { todayISO } from '@/lib/reminder-date';
 
@@ -51,11 +52,13 @@ const SYNC_TEXT = {
     'Enregistré sur cet appareil, en attente de synchronisation avec votre compte.',
 } as const;
 
+type ExportFormat = 'pdf' | 'xlsx' | 'csv';
+
 export default function BudgetScreen() {
   const { entries, isLoaded, save, remove } = useBudget();
   const { status, retry } = useSync();
   const { intlLocale, translateText } = useLocale();
-  const [exporting, setExporting] = useState<'csv' | 'xlsx' | null>(null);
+  const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const insets = useListInsets();
   const [period, setPeriod] = useState<BudgetPeriod>('month');
   const [kind, setKind] = useState<BudgetKind | 'all'>('all');
@@ -150,7 +153,7 @@ export default function BudgetScreen() {
   const periodLabel =
     PERIOD_OPTIONS.find((option) => option.value === period)?.label ?? '';
 
-  const runExport = async (format: 'csv' | 'xlsx') => {
+  const runExport = async (format: ExportFormat) => {
     if (exporting) return;
     setExporting(format);
     try {
@@ -159,9 +162,16 @@ export default function BudgetScreen() {
         months,
         periodLabel: translateText(periodLabel),
         monthLabel: (key: string) => monthLabel(key, 'long'),
+        monthShortLabel: (key: string) => monthLabel(key, 'short'),
         translate: translateText,
       };
-      if (format === 'csv')
+      if (format === 'pdf')
+        await shareGeneratedFile(
+          budgetFileName(periodKey, 'pdf'),
+          'application/pdf',
+          buildBudgetPdf(input),
+        );
+      else if (format === 'csv')
         await shareGeneratedFile(
           budgetFileName(periodKey, 'csv'),
           'text/csv',
@@ -226,6 +236,12 @@ export default function BudgetScreen() {
                       Exporter les opérations de la période
                     </ThemedText>
                     <View style={styles.exportButtons}>
+                      <OutlineButton
+                        icon="document-outline"
+                        onPress={() => void runExport('pdf')}
+                      >
+                        {exporting === 'pdf' ? 'Préparation…' : 'Bilan PDF'}
+                      </OutlineButton>
                       <OutlineButton
                         icon="grid-outline"
                         onPress={() => void runExport('xlsx')}
